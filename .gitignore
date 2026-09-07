@@ -19,3 +19,6 @@ go.work
 *.swo
 *~
 
+# Nix flake
+.direnv/
+result/
