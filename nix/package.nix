@@ -1,5 +1,6 @@
+{ inputs, ... }:
 let
-  build = pkgs: pkgs.callPackage ./_package.nix { };
+  build = pkgs: pkgs.callPackage ./_package.nix { inherit (inputs) src; };
 in
 {
   perSystem =
