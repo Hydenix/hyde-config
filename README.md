@@ -30,6 +30,26 @@ make build
 make install
 ```
 
+## Nix
+
+```bash
+nix run github:ClementBobin/hyde-config -- --help   # run it
+nix build                                           # build into ./result
+nix develop                                         # dev shell (or `direnv allow`)
+```
+
+The flake exposes `packages.default`, `overlays.default`, and a
+`services.hyde-config.enable` option through `nixosModules.default` and
+`homeModules.default`, which runs the watcher as a systemd user service.
+
+Dependencies are pinned in `.tack/pins.toml`, not in a `flake.lock`, so a flake
+that depends on hyde-config cannot override them with `follows`. To build with
+your own nixpkgs, use `overlays.default`.
+
+Each file under `nix/` is a flake-parts module. After changing `go.mod` or
+`go.sum`, update `vendorHash` in `nix/_package.nix`: set it to `lib.fakeHash`,
+run `nix build`, and copy the hash from the error.
+
 ## Usage
 
 ```bash

@@ -21,4 +21,5 @@ go.work
 
 # Nix flake
 .direnv/
-result/
+result
+result-*
