@@ -1,21 +1,14 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     {
       devShells.default = pkgs.mkShell {
+        # The compiler and libraries come from the package.
+        inputsFrom = [ self'.packages.default ];
         packages = [
-          pkgs.go
-          pkgs.gopls
-          pkgs.gotools
-          pkgs.delve
-          pkgs.goreleaser
-          pkgs.gnumake
           pkgs.nixfmt
           pkgs.tack
         ];
-
-        # go.mod names a toolchain; use the one from Nix instead of downloading it.
-        GOTOOLCHAIN = "local";
       };
     };
 }
