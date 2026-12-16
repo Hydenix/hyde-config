@@ -1,97 +1,106 @@
-# Hyde Configuration Parser (Go Implementation)
+<p align="center">
+  <img alt="header" src="https://shieldcn.dev/header/glow.svg?title=hyde-config&amp;subtitle=config+parser+and+watcher&amp;logo=https%3A%2F%2Fraw.githubusercontent.com%2FHydenix%2F.github%2Fmain%2Fimg%2Fhydenix-icon-snowflake-hex-dark.svg&amp;mode=dark" />
+</p>
 
-A Go-based tool for parsing TOML configuration files for HyDE and Hyprland. This is a direct port of the Python implementation at `~/.local/lib/hyde/parse.config.py`.
+<p align="center">
+  <a href="https://github.com/Hydenix/hyde-config"><img alt="GitHub stars" src="https://shieldcn.dev/github/Hydenix/hyde-config/stars.svg" /></a>
+  <a href="https://github.com/Hydenix/hyde-config/commits"><img alt="Last commit" src="https://shieldcn.dev/github/Hydenix/hyde-config/last-commit.svg" /></a>
+  <a href="https://github.com/Hydenix/hyde-config/actions/workflows/build.yml"><img alt="CI status" src="https://github.com/Hydenix/hyde-config/actions/workflows/build.yml/badge.svg" /></a>
+</p>
 
-## Features
+## Overview
 
-- Parse TOML configuration files into environment variables
-- Parse Hyprland-specific sections into Hyprland configuration
-- Watch for configuration file changes and automatically reprocess
-- Supports exporting environment variables
+Nix packaging of [HyDE-Project/hyde-config](https://github.com/HyDE-Project/hyde-config), a configuration parser and watcher for HyDE. The source is not copied here: it is downloaded at the revision pinned in `.tack/pins.lock.json`.
 
-## Installation
-
-### Prerequisites
-
-- Go 1.20 or later
-- Git
-
-### Build from Source
-
-```bash
-# Clone the repository
-git clone https://github.com/hyde-project/hyde-config.git
-cd hyde-config
-
-# Build the application
-make build
-
-# Install the application
-make install
-```
+- 👀 Runs as the `hyde-config` user service
+- ❄️ Reproducible Go build
+- 🧩 NixOS and Home Manager modules
 
 ## Usage
 
-```bash
-# Run with default settings (daemon mode, export enabled)
-hyde-config
-
-# Run once without daemon mode
-hyde-config --no-daemon
-
-# Run without exporting environment variables
-hyde-config --no-export
-
-# Specify custom file locations
-hyde-config --input /path/to/config.toml --env /path/to/env --hypr /path/to/hyprland.conf
+```sh
+nix build github:Hydenix/hyde-config   # try it, result appears in ./result
 ```
 
-### Command-Line Options
+### With flakes (`flake.lock`)
 
-- `--input`: Path to TOML configuration file (default: `$XDG_CONFIG_HOME/hyde/config.toml`)
-- `--env`: Path to output environment variables file (default: `$XDG_STATE_HOME/hyde/config`)
-- `--hypr`: Path to output Hyprland configuration file (default: `$XDG_STATE_HOME/hyde/hyprland.conf`)
-- `--no-daemon`: Run in one-off mode without watching for changes
-- `--no-export`: Disable exporting environment variables
+No tack needed:
 
-## Configuration File Example
+```nix
+# flake.nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    hyde-config.url = "github:Hydenix/hyde-config";
+  };
 
-Hyde-config expects a TOML configuration file with environment variables and Hyprland settings:
+  outputs = { nixpkgs, ... }@inputs: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      specialArgs = { inherit inputs; };
+      modules = [ ./configuration.nix ];
+    };
+  };
+}
+```
+
+```sh
+nix flake lock            # records the version in flake.lock
+nix flake update hyde-config   # later: move to the newest commit
+```
+
+### With tack (`.tack/pins.toml`)
 
 ```toml
-"$schema" = "../../.local/share/hyde/schema/config_toml.json"
-
-[wallpaper]
-    custom_paths = [
-        "$XDG_VIDEOS_DIR/Wallpapers",
-    ] # List of paths to search for wallpapers
-    filetypes = [ "mp4", "mkv" ] # explicit file types
-    multi_display = true # Set to true if you want to use different wallpapers on different displays
-
-[mediaplayer]
-    max_length     = 20
-    prefix_paused  = "⏸️"
-    prefix_playing = "▶️"
-    standby_text   = "📻"
-
-[wallbash]
-    skip_template = [
-        # "waybar",    
-    ]
-
-[rofi]
-    scale = 9
-
-[rofi.launch]
-    scale = 10
-    drun_style = "launchpad"
-
-[rofi.theme]
-    scale = 5
-
-[rofi.cliphist]
-    scale = 8
-
-[rofi.wallpaper]
-    scale = 5
+[inputs.hyde-config]
+url = "github:Hydenix/hyde-config"
 ```
+
+```sh
+tack update hyde-config
+```
+
+### Enable it
+
+```nix
+# configuration.nix (Home Manager: use hyde-config.homeModules.default)
+{ inputs, ... }:
+{
+  imports = [ inputs.hyde-config.nixosModules.default ];
+  services.hyde-config.enable = true;
+}
+```
+
+> [!NOTE]
+> Don't enable it where something else already installs `hyde-config.service`.
+
+## Outputs
+
+| Output | Provides |
+| --- | --- |
+| `packages.<system>.default` | the package |
+| `overlays.default` | build it with your own nixpkgs |
+| `nixosModules.default`, `homeModules.default` | `services.hyde-config.enable` |
+
+There are no flake inputs, so `follows` doesn't work on this repo. Use `overlays.default` to build with your own nixpkgs.
+
+## Development
+
+```sh
+nix build              # build into ./result
+nix develop            # dev shell (or `direnv allow`)
+tack update src        # move to HyDE's newest commit, then commit the lock
+```
+
+## Contributing
+
+1. Fork this repository.
+2. Create a branch and make your change in your fork.
+3. Open a pull request against this repository.
+
+## License
+
+Upstream's own license applies to its source.
+
+<p align="center">
+  <a href="https://github.com/Hydenix/hyde-config/graphs/contributors"><img alt="contributors" src="https://shieldcn.dev/contributors/Hydenix/hyde-config.svg?mode=dark" /></a>
+</p>
