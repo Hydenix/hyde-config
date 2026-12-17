@@ -17,5 +17,5 @@ url = "github:denful/import-tree"
 # The program's source code. Only downloaded, never copied into this repo.
 # `tack update src` moves to HyDE's newest commit.
 [inputs.src]
-url = "github:HyDE-Project/321036d4c4ef4c4f2bce99ff75e9920a9194495c"
+url = "github:HyDE-Project/hyde-config/321036d4c4ef4c4f2bce99ff75e9920a9194495c"
 flake = false
